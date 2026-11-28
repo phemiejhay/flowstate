@@ -1,0 +1,25 @@
+# Flowstate Design
+
+## Workflow shape
+
+{
+"name": "Lead check",
+"nodes": [
+{ "id": "n1", "type": "trigger", "position": {"x": 0, "y": 0}, "config": {} }
+],
+"edges": [
+{ "id": "e1", "from": "n1", "to": "n2", "branch": "default" }
+]
+}
+
+## Node handler contract
+
+Every handler is: async (node, input) => ({ data, branch? })
+
+- data: what gets passed to the next node
+- branch: which outgoing edges to follow (defaults to "default")
+- Condition nodes return "true" or "false"
+
+## Node types (v1)
+
+trigger, condition, delay, action
