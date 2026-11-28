@@ -1,10 +1,15 @@
 import { nodeHandlers } from "./nodes.js";
+import { createEmitter } from "./events.js";
+
+export const engineEvents = createEmitter();
 
 export async function runWorkflow(workflow) {
   const trigger = workflow.nodes.find((n) => n.type === "trigger");
   if (!trigger) throw new Error("Workflow has no trigger node");
 
+  engineEvents.emit("run:start", { workflow });
   await runNode(trigger.id, undefined, workflow);
+  engineEvents.emit("run:end", { workflow });
 }
 
 async function runNode(nodeId, input, workflow) {
@@ -12,17 +17,19 @@ async function runNode(nodeId, input, workflow) {
   const handler = nodeHandlers[node.type];
   if (!handler) throw new Error(`Unknown node type: ${node.type}`);
 
-  console.log(`▶ ${node.id} (${node.type})`);
+  engineEvents.emit("node:start", { node, input });
 
   let result;
   try {
     result = await handler(node, input);
   } catch (error) {
-    console.error(`✖ ${node.id} failed: ${error.message}`);
-    return; // stop this path only
+    engineEvents.emit("node:error", { node, error });
+    return;
   }
 
   const { data, branch = "default" } = result;
+  engineEvents.emit("node:success", { node, data, branch });
+
   const nextEdges = workflow.edges.filter(
     (e) => e.from === nodeId && (e.branch ?? "default") === branch,
   );

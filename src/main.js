@@ -1,4 +1,18 @@
-import { runWorkflow } from "./engine/runner.js";
+import { runWorkflow, engineEvents } from "./engine/runner.js";
+
+engineEvents.on("run:start", ({ workflow }) =>
+  console.log(`Run started: ${workflow.name}`),
+);
+engineEvents.on("node:start", ({ node }) =>
+  console.log(`▶ ${node.id} (${node.type})`),
+);
+engineEvents.on("node:success", ({ node, branch }) =>
+  console.log(`✔ ${node.id} -> ${branch}`),
+);
+engineEvents.on("node:error", ({ node, error }) =>
+  console.error(`✖ ${node.id} failed: ${error.message}`),
+);
+engineEvents.on("run:end", () => console.log("Run finished"));
 
 const workflow = {
   name: "Lead pipeline",
@@ -9,7 +23,7 @@ const workflow = {
     {
       id: "n4",
       type: "http",
-      config: { url: "https://api.example.com/crm", shouldFail: true },
+      config: { url: "https://api.example.com/crm", shouldFail: false },
     },
     { id: "n5", type: "action", config: { message: "Lead saved" } },
   ],
