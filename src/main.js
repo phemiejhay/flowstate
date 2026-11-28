@@ -6,7 +6,11 @@ const workflow = {
     { id: "n1", type: "trigger", config: { data: { score: 40 } } },
     { id: "n2", type: "transform", config: { field: "score", multiplyBy: 2 } },
     { id: "n3", type: "condition", config: { field: "score", gt: 50 } },
-    { id: "n4", type: "http", config: { url: "https://api.example.com/crm" } },
+    {
+      id: "n4",
+      type: "http",
+      config: { url: "https://api.example.com/crm", shouldFail: true },
+    },
     { id: "n5", type: "action", config: { message: "Lead saved" } },
   ],
   edges: [
