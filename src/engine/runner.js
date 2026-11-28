@@ -13,8 +13,16 @@ async function runNode(nodeId, input, workflow) {
   if (!handler) throw new Error(`Unknown node type: ${node.type}`);
 
   console.log(`▶ ${node.id} (${node.type})`);
-  const { data, branch = "default" } = await handler(node, input);
 
+  let result;
+  try {
+    result = await handler(node, input);
+  } catch (error) {
+    console.error(`✖ ${node.id} failed: ${error.message}`);
+    return; // stop this path only
+  }
+
+  const { data, branch = "default" } = result;
   const nextEdges = workflow.edges.filter(
     (e) => e.from === nodeId && (e.branch ?? "default") === branch,
   );
