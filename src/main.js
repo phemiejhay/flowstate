@@ -13,6 +13,10 @@ engineEvents.on("node:error", ({ node, error }) =>
   console.error(`✖ ${node.id} failed: ${error.message}`),
 );
 engineEvents.on("run:end", () => console.log("Run finished"));
+engineEvents.on("run:invalid", ({ errors }) => {
+  console.error("Invalid workflow:");
+  errors.forEach((e) => console.error(" - " + e));
+});
 
 const workflow = {
   name: "Lead pipeline",

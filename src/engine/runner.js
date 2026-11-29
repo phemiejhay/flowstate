@@ -1,11 +1,17 @@
 import { nodeHandlers } from "./nodes.js";
 import { createEmitter } from "./events.js";
+import { validateWorkflow } from "./validate.js";
 
 export const engineEvents = createEmitter();
 
 export async function runWorkflow(workflow) {
+  const errors = validateWorkflow(workflow);
+  if (errors.length > 0) {
+    engineEvents.emit("run:invalid", { workflow, errors });
+    return;
+  }
+
   const trigger = workflow.nodes.find((n) => n.type === "trigger");
-  if (!trigger) throw new Error("Workflow has no trigger node");
 
   engineEvents.emit("run:start", { workflow });
   await runNode(trigger.id, undefined, workflow);

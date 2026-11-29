@@ -23,3 +23,11 @@ Every handler is: async (node, input) => ({ data, branch? })
 ## Node types (v1)
 
 trigger, condition, delay, action
+
+## Validation rules
+
+1. Exactly one trigger node
+2. Every edge points to nodes that exist
+3. No cycles
+4. No orphan nodes (every non-trigger node must be reachable from the trigger)
+5. Every node has a known type
