@@ -3,25 +3,9 @@ import { runWorkflow, engineEvents } from "./engine/runner.js";
 import { createStore } from "./state/store.js";
 import { createActions } from "./state/actions.js";
 import { createCanvas } from "./ui/canvas.js";
+import { createLogs } from "./ui/logs.js";
 
 // 2. Event listeners (you already have these)
-engineEvents.on("run:start", ({ workflow }) =>
-  console.log(`Run started: ${workflow.name}`),
-);
-engineEvents.on("node:start", ({ node }) =>
-  console.log(`▶ ${node.id} (${node.type})`),
-);
-engineEvents.on("node:success", ({ node, branch }) =>
-  console.log(`✔ ${node.id} -> ${branch}`),
-);
-engineEvents.on("node:error", ({ node, error }) =>
-  console.error(`✖ ${node.id} failed: ${error.message}`),
-);
-engineEvents.on("run:end", () => console.log("Run finished"));
-engineEvents.on("run:invalid", ({ errors }) => {
-  console.error("Invalid workflow:");
-  errors.forEach((e) => console.error(" - " + e));
-});
 
 // 3. Your workflow object (you already have this)
 const workflow = {
@@ -70,7 +54,38 @@ const workflow = {
 const store = createStore(workflow);
 const actions = createActions(store);
 
-createCanvas(document.getElementById("canvas"), store, actions);
+const canvas = createCanvas(document.getElementById("canvas"), store, actions);
+const logs = createLogs(document.getElementById("logs"));
+
+engineEvents.on("run:start", ({ workflow }) => {
+  canvas.clearStatuses();
+  logs.add(`Run started: ${workflow.name}`);
+});
+engineEvents.on("node:start", ({ node }) => {
+  canvas.setStatus(node.id, "running");
+  logs.add(`▶ ${node.id} (${node.type})`);
+});
+engineEvents.on("node:success", ({ node, branch }) => {
+  canvas.setStatus(node.id, "success");
+  logs.add(`✔ ${node.id} -> ${branch}`, "success");
+});
+engineEvents.on("node:error", ({ node, error }) => {
+  canvas.setStatus(node.id, "error");
+  logs.add(`✖ ${node.id} failed: ${error.message}`, "error");
+});
+engineEvents.on("run:end", () => logs.add("Run finished"));
+engineEvents.on("run:invalid", ({ errors }) => {
+  logs.add("Invalid workflow:", "error");
+  errors.forEach((e) => logs.add(" - " + e, "error"));
+});
+
+document.getElementById("run-btn").addEventListener("click", () => {
+  runWorkflow(store.getState());
+});
+document.getElementById("clear-btn").addEventListener("click", () => {
+  logs.clear();
+  canvas.clearStatuses();
+});
 
 /* store.subscribe((wf) =>
   console.log(

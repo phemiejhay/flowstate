@@ -19,6 +19,7 @@ export async function runWorkflow(workflow) {
 }
 
 async function runNode(nodeId, input, workflow) {
+  /* await new Promise((r) => setTimeout(r, 400)); // temporary, for watching the run */
   const node = workflow.nodes.find((n) => n.id === nodeId);
   const handler = nodeHandlers[node.type];
   if (!handler) throw new Error(`Unknown node type: ${node.type}`);

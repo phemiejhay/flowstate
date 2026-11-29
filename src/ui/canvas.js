@@ -1,4 +1,5 @@
 export function createCanvas(container, store, actions) {
+  const statuses = {};
   const NODE_WIDTH = 150;
   const NODE_HEIGHT = 56;
 
@@ -39,7 +40,7 @@ export function createCanvas(container, store, actions) {
     // 2. Nodes on top
     for (const node of workflow.nodes) {
       const el = document.createElement("div");
-      el.className = "node";
+      el.className = "node " + (statuses[node.id] ?? "");
       el.dataset.id = node.id;
       el.style.left = node.position.x + "px";
       el.style.top = node.position.y + "px";
@@ -78,4 +79,15 @@ export function createCanvas(container, store, actions) {
 
   store.subscribe(render);
   render(store.getState());
+
+  return {
+    setStatus(nodeId, status) {
+      statuses[nodeId] = status;
+      render(store.getState());
+    },
+    clearStatuses() {
+      for (const id in statuses) delete statuses[id];
+      render(store.getState());
+    },
+  };
 }
