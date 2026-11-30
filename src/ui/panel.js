@@ -1,0 +1,45 @@
+export function createPanel(container, store, actions) {
+  let currentId = null;
+
+  function render() {
+    const node = store.getState().nodes.find((n) => n.id === currentId);
+    if (!node) {
+      container.innerHTML = "<p>Select a node to edit it.</p>";
+      return;
+    }
+
+    container.innerHTML = `<h3>${node.type} (${node.id})</h3>`;
+
+    for (const [key, value] of Object.entries(node.config)) {
+      const label = document.createElement("label");
+      label.textContent = key;
+
+      const input = document.createElement("input");
+
+      if (typeof value === "boolean") {
+        input.type = "checkbox";
+        input.checked = value;
+        input.addEventListener("change", () => {
+          actions.updateNodeConfig(node.id, { [key]: input.checked });
+        });
+      } else {
+        input.value = value;
+        input.addEventListener("input", () => {
+          const next =
+            typeof value === "number" ? Number(input.value) : input.value;
+          actions.updateNodeConfig(node.id, { [key]: next });
+        });
+      }
+
+      label.appendChild(input);
+      container.appendChild(label);
+    }
+  }
+
+  return {
+    show(nodeId) {
+      currentId = nodeId;
+      render();
+    },
+  };
+}

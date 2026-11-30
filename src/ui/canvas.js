@@ -1,5 +1,7 @@
 export function createCanvas(container, store, actions) {
   const statuses = {};
+  let selectedId = null;
+  let onSelect = () => {};
   const NODE_WIDTH = 150;
   const NODE_HEIGHT = 56;
 
@@ -40,7 +42,10 @@ export function createCanvas(container, store, actions) {
     // 2. Nodes on top
     for (const node of workflow.nodes) {
       const el = document.createElement("div");
-      el.className = "node " + (statuses[node.id] ?? "");
+      el.className =
+        "node " +
+        (statuses[node.id] ?? "") +
+        (node.id === selectedId ? " selected" : "");
       el.dataset.id = node.id;
       el.style.left = node.position.x + "px";
       el.style.top = node.position.y + "px";
@@ -57,6 +62,10 @@ export function createCanvas(container, store, actions) {
     if (!el) return;
 
     const node = store.getState().nodes.find((n) => n.id === el.dataset.id);
+
+    selectedId = node.id;
+    onSelect(node.id);
+
     dragging = {
       id: node.id,
       offsetX: e.clientX - node.position.x,
@@ -88,6 +97,9 @@ export function createCanvas(container, store, actions) {
     clearStatuses() {
       for (const id in statuses) delete statuses[id];
       render(store.getState());
+    },
+    onSelect(fn) {
+      onSelect = fn;
     },
   };
 }

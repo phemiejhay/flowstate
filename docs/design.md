@@ -31,3 +31,9 @@ trigger, condition, delay, action
 3. No cycles
 4. No orphan nodes (every non-trigger node must be reachable from the trigger)
 5. Every node has a known type
+
+## UI rules
+
+- The UI never changes the workflow directly. It calls actions.
+- Run status (running/success/error) is UI state, not workflow data, so it stays out of the store.
+- The engine knows nothing about the UI. The UI listens to engine events.

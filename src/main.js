@@ -4,6 +4,7 @@ import { createStore } from "./state/store.js";
 import { createActions } from "./state/actions.js";
 import { createCanvas } from "./ui/canvas.js";
 import { createLogs } from "./ui/logs.js";
+import { createPanel } from "./ui/panel.js";
 
 // 2. Event listeners (you already have these)
 
@@ -33,7 +34,7 @@ const workflow = {
       id: "n4",
       type: "http",
       position: { x: 640, y: 20 },
-      config: { url: "https://api.example.com/crm" },
+      config: { url: "https://api.example.com/crm", shouldFail: false },
     },
     {
       id: "n5",
@@ -56,6 +57,8 @@ const actions = createActions(store);
 
 const canvas = createCanvas(document.getElementById("canvas"), store, actions);
 const logs = createLogs(document.getElementById("logs"));
+const panel = createPanel(document.getElementById("panel"), store, actions);
+canvas.onSelect((id) => panel.show(id));
 
 engineEvents.on("run:start", ({ workflow }) => {
   canvas.clearStatuses();
