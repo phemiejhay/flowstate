@@ -7,6 +7,8 @@ import { createLogs } from "./ui/logs.js";
 import { createPanel } from "./ui/panel.js";
 import { createHistory } from "./state/history.js";
 import { saveWorkflow, loadWorkflow } from "./utils/storage.js";
+import { nodeDefaults } from "./engine/defaults.js";
+import { createId } from "./utils/id.js";
 
 // 2. Event listeners (you already have these)
 
@@ -126,6 +128,39 @@ document.addEventListener("keydown", (e) => {
     document.activeElement?.blur();
     history.redo();
   }
+});
+
+document.getElementById("add-btn").addEventListener("click", () => {
+  const type = document.getElementById("node-type").value;
+  const ids = store.getState().nodes.map((n) => n.id);
+
+  actions.addNode({
+    id: createId("n", ids),
+    type,
+    position: { x: 80 + Math.random() * 200, y: 200 + Math.random() * 100 },
+    config: structuredClone(nodeDefaults[type]),
+  });
+});
+
+let selectedNodeId = null;
+canvas.onSelect((id) => {
+  selectedNodeId = id;
+  panel.show(id);
+});
+
+function deleteSelected() {
+  if (!selectedNodeId) return;
+  actions.removeNode(selectedNodeId);
+  selectedNodeId = null;
+  panel.show(null);
+}
+
+document.getElementById("delete-btn").addEventListener("click", deleteSelected);
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Delete" && e.key !== "Backspace") return;
+  if (document.activeElement?.tagName === "INPUT") return; // don't delete while typing
+  deleteSelected();
 });
 
 /* store.subscribe((wf) =>

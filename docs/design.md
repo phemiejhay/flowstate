@@ -43,3 +43,14 @@ trigger, condition, delay, action
 - The form is generated from node.config: one input per key.
 - Input type follows the value type: boolean = checkbox, number = number, else text.
 - New nodes must be created with defaults for every key, so every setting is editable.
+
+## History
+
+- Undo/redo uses two stacks (past, future) of whole workflow states.
+- Drags are batched into one history entry.
+- Typing currently creates one entry per keystroke (to improve later).
+
+## Persistence
+
+- The workflow auto-saves to localStorage on every change.
+- Reset clears the saved copy and reloads the default workflow.
