@@ -61,3 +61,9 @@ trigger, condition, delay, action
 - Condition nodes have two outputs (true/false), every other node has one (default).
 - Dragging from an output port onto a node creates an edge through the store.
 - Duplicate edges are ignored.
+
+## Edge selection
+
+- Each edge draws a visible line plus a wider invisible "hit" line, so thin lines are easy to click.
+- Selecting a node deselects the edge, and the reverse.
+- Delete works on whichever is selected (edge or node) and is undoable.

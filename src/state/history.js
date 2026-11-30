@@ -6,9 +6,14 @@ export function createHistory(store) {
 
   let batching = false;
 
+  let batchStart = null;
+  let batchChanged = false;
+
   store.subscribe((state) => {
     if (isTimeTraveling) return;
-    if (!batching) {
+    if (batching) {
+      batchChanged = true;
+    } else {
       past.push(lastState);
       future = [];
     }
@@ -34,12 +39,16 @@ export function createHistory(store) {
       travel(future.pop());
     },
     beginBatch() {
-      past.push(lastState);
-      future = [];
       batching = true;
+      batchStart = lastState;
+      batchChanged = false;
     },
     endBatch() {
       batching = false;
+      if (batchChanged) {
+        past.push(batchStart);
+        future = [];
+      }
     },
   };
 }

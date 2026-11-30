@@ -1,5 +1,7 @@
 export function createPanel(container, store, actions) {
   let currentId = null;
+  let onEditStart = () => {};
+  let onEditEnd = () => {};
 
   function render() {
     const node = store.getState().nodes.find((n) => n.id === currentId);
@@ -28,6 +30,8 @@ export function createPanel(container, store, actions) {
           const next =
             typeof value === "number" ? Number(input.value) : input.value;
           actions.updateNodeConfig(node.id, { [key]: next });
+          input.addEventListener("focus", () => onEditStart());
+          input.addEventListener("blur", () => onEditEnd());
         });
       }
 
@@ -44,6 +48,12 @@ export function createPanel(container, store, actions) {
     show(nodeId) {
       currentId = nodeId;
       render();
+    },
+    onEditStart(fn) {
+      onEditStart = fn;
+    },
+    onEditEnd(fn) {
+      onEditEnd = fn;
     },
   };
 }

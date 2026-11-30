@@ -4,7 +4,7 @@ import { validateWorkflow } from "./validate.js";
 
 export const engineEvents = createEmitter();
 
-export async function runWorkflow(workflow) {
+export async function runWorkflow(workflow, options = {}) {
   const errors = validateWorkflow(workflow);
   if (errors.length > 0) {
     engineEvents.emit("run:invalid", { workflow, errors });
@@ -14,17 +14,20 @@ export async function runWorkflow(workflow) {
   const trigger = workflow.nodes.find((n) => n.type === "trigger");
 
   engineEvents.emit("run:start", { workflow });
-  await runNode(trigger.id, undefined, workflow);
+  await runNode(trigger.id, undefined, workflow, options);
   engineEvents.emit("run:end", { workflow });
 }
 
-async function runNode(nodeId, input, workflow) {
-  /* await new Promise((r) => setTimeout(r, 400)); // temporary, for watching the run */
+async function runNode(nodeId, input, workflow, options) {
   const node = workflow.nodes.find((n) => n.id === nodeId);
   const handler = nodeHandlers[node.type];
   if (!handler) throw new Error(`Unknown node type: ${node.type}`);
 
   engineEvents.emit("node:start", { node, input });
+
+  if (options.stepDelay) {
+    await new Promise((r) => setTimeout(r, options.stepDelay));
+  }
 
   let result;
   try {
@@ -42,6 +45,6 @@ async function runNode(nodeId, input, workflow) {
   );
 
   for (const edge of nextEdges) {
-    await runNode(edge.to, data, workflow);
+    await runNode(edge.to, data, workflow, options);
   }
 }

@@ -78,6 +78,8 @@ document.addEventListener("keydown", (e) => {
 });
 const logs = createLogs(document.getElementById("logs"));
 const panel = createPanel(document.getElementById("panel"), store, actions);
+panel.onEditStart(() => history.beginBatch());
+panel.onEditEnd(() => history.endBatch());
 canvas.onSelect((id) => panel.show(id));
 canvas.onConnect((from, to, branch) => {
   const edges = store.getState().edges;
@@ -120,8 +122,9 @@ engineEvents.on("run:invalid", ({ errors }) => {
 });
 
 document.getElementById("run-btn").addEventListener("click", () => {
-  runWorkflow(store.getState());
+  runWorkflow(store.getState(), { stepDelay: 400 });
 });
+
 document.getElementById("clear-btn").addEventListener("click", () => {
   logs.clear();
   canvas.clearStatuses();
