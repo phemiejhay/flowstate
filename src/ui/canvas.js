@@ -2,6 +2,8 @@ export function createCanvas(container, store, actions) {
   const statuses = {};
   let selectedId = null;
   let onSelect = () => {};
+  let onDragStart = () => {};
+  let onDragEnd = () => {};
   const NODE_WIDTH = 150;
   const NODE_HEIGHT = 56;
 
@@ -65,6 +67,10 @@ export function createCanvas(container, store, actions) {
 
     selectedId = node.id;
     onSelect(node.id);
+    container.addEventListener("pointerup", () => {
+      if (dragging) onDragEnd();
+      dragging = null;
+    });
 
     dragging = {
       id: node.id,
@@ -100,6 +106,12 @@ export function createCanvas(container, store, actions) {
     },
     onSelect(fn) {
       onSelect = fn;
+    },
+    onDragStart(fn) {
+      onDragStart = fn;
+    },
+    onDragEnd(fn) {
+      onDragEnd = fn;
     },
   };
 }

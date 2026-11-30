@@ -37,3 +37,9 @@ trigger, condition, delay, action
 - The UI never changes the workflow directly. It calls actions.
 - Run status (running/success/error) is UI state, not workflow data, so it stays out of the store.
 - The engine knows nothing about the UI. The UI listens to engine events.
+
+## Config panel
+
+- The form is generated from node.config: one input per key.
+- Input type follows the value type: boolean = checkbox, number = number, else text.
+- New nodes must be created with defaults for every key, so every setting is editable.

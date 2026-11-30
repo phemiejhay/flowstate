@@ -35,6 +35,10 @@ export function createPanel(container, store, actions) {
       container.appendChild(label);
     }
   }
+  store.subscribe(() => {
+    if (container.contains(document.activeElement)) return; // user is typing, don't rebuild
+    render();
+  });
 
   return {
     show(nodeId) {

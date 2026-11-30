@@ -5,6 +5,8 @@ import { createActions } from "./state/actions.js";
 import { createCanvas } from "./ui/canvas.js";
 import { createLogs } from "./ui/logs.js";
 import { createPanel } from "./ui/panel.js";
+import { createHistory } from "./state/history.js";
+import { saveWorkflow, loadWorkflow } from "./utils/storage.js";
 
 // 2. Event listeners (you already have these)
 
@@ -52,10 +54,26 @@ const workflow = {
 };
 
 // 4. NEW: the store and actions
-const store = createStore(workflow);
+const store = createStore(loadWorkflow() ?? workflow);
 const actions = createActions(store);
+const history = createHistory(store);
+store.subscribe((wf) => saveWorkflow(wf));
 
 const canvas = createCanvas(document.getElementById("canvas"), store, actions);
+canvas.onDragStart(() => history.beginBatch());
+canvas.onDragEnd(() => history.endBatch());
+
+document.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  if (e.key === "z") {
+    e.preventDefault();
+    history.undo();
+  }
+  if (e.key === "y") {
+    e.preventDefault();
+    history.redo();
+  }
+});
 const logs = createLogs(document.getElementById("logs"));
 const panel = createPanel(document.getElementById("panel"), store, actions);
 canvas.onSelect((id) => panel.show(id));
@@ -88,6 +106,26 @@ document.getElementById("run-btn").addEventListener("click", () => {
 document.getElementById("clear-btn").addEventListener("click", () => {
   logs.clear();
   canvas.clearStatuses();
+});
+
+document.getElementById("reset-btn").addEventListener("click", () => {
+  localStorage.removeItem("flowstate:workflow");
+  location.reload();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  const key = e.key.toLowerCase();
+  if (key === "z" && !e.shiftKey) {
+    e.preventDefault();
+    document.activeElement?.blur();
+    history.undo();
+  }
+  if (key === "y" || (key === "z" && e.shiftKey)) {
+    e.preventDefault();
+    document.activeElement?.blur();
+    history.redo();
+  }
 });
 
 /* store.subscribe((wf) =>
