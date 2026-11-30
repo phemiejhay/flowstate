@@ -79,6 +79,23 @@ document.addEventListener("keydown", (e) => {
 const logs = createLogs(document.getElementById("logs"));
 const panel = createPanel(document.getElementById("panel"), store, actions);
 canvas.onSelect((id) => panel.show(id));
+canvas.onConnect((from, to, branch) => {
+  const edges = store.getState().edges;
+  const duplicate = edges.some(
+    (e) => e.from === from && e.to === to && (e.branch ?? "default") === branch,
+  );
+  if (duplicate) return;
+
+  actions.addEdge({
+    id: createId(
+      "e",
+      edges.map((e) => e.id),
+    ),
+    from,
+    to,
+    branch,
+  });
+});
 
 engineEvents.on("run:start", ({ workflow }) => {
   canvas.clearStatuses();

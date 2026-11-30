@@ -143,3 +143,34 @@ body {
   width: auto;
   margin-left: 8px;
 }
+.port {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #4f46e5;
+  border: 2px solid white;
+  transform: translateY(-50%);
+  cursor: crosshair;
+}
+
+.port.in {
+  left: -9px;
+  top: 50%;
+}
+.port.out {
+  right: -9px;
+}
+.port.out[data-branch="true"] {
+  background: #16a34a;
+}
+.port.out[data-branch="false"] {
+  background: #dc2626;
+}
+
+.connection-preview {
+  fill: none;
+  stroke: #9ca3af;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
