@@ -160,23 +160,34 @@ document.getElementById("add-btn").addEventListener("click", () => {
 });
 
 let selectedNodeId = null;
+let selectedEdgeId = null;
+
 canvas.onSelect((id) => {
   selectedNodeId = id;
   panel.show(id);
 });
+canvas.onSelectEdge((id) => {
+  selectedEdgeId = id;
+});
 
 function deleteSelected() {
-  if (!selectedNodeId) return;
-  actions.removeNode(selectedNodeId);
-  selectedNodeId = null;
-  panel.show(null);
+  if (selectedEdgeId) {
+    actions.removeEdge(selectedEdgeId);
+    selectedEdgeId = null;
+    return;
+  }
+  if (selectedNodeId) {
+    actions.removeNode(selectedNodeId);
+    selectedNodeId = null;
+    panel.show(null);
+  }
 }
 
 document.getElementById("delete-btn").addEventListener("click", deleteSelected);
 
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Delete" && e.key !== "Backspace") return;
-  if (document.activeElement?.tagName === "INPUT") return; // don't delete while typing
+  if (document.activeElement?.tagName === "INPUT") return;
   deleteSelected();
 });
 

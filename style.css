@@ -174,3 +174,23 @@ body {
   stroke-width: 2;
   stroke-dasharray: 6 4;
 }
+.connection {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.connection:hover {
+  stroke: #7c3aed;
+  stroke-width: 3;
+}
+.connection.selected {
+  stroke: #dc2626;
+  stroke-width: 3;
+}
+.connection-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+  cursor: pointer;
+}

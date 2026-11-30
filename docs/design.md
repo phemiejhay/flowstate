@@ -54,3 +54,10 @@ trigger, condition, delay, action
 
 - The workflow auto-saves to localStorage on every change.
 - Reset clears the saved copy and reloads the default workflow.
+
+## Connections
+
+- Output ports sit on the right, the input port on the left.
+- Condition nodes have two outputs (true/false), every other node has one (default).
+- Dragging from an output port onto a node creates an edge through the store.
+- Duplicate edges are ignored.

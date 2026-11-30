@@ -5,11 +5,13 @@ export function createCanvas(container, store, actions) {
   // UI state (not part of the workflow)
   const statuses = {};
   let selectedId = null;
+  let selectedEdgeId = null;
   let dragging = null;
   let connecting = null;
 
   // Hooks that main.js fills in
   let onSelect = () => {};
+  let onSelectEdge = () => {};
   let onDragStart = () => {};
   let onDragEnd = () => {};
   let onConnect = () => {};
@@ -38,16 +40,29 @@ export function createCanvas(container, store, actions) {
       const y2 = to.position.y + NODE_HEIGHT / 2;
 
       const dx = Math.max(40, Math.abs(x2 - x1) / 2);
+      const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+
+      // Visible line
       const path = document.createElementNS(
         "http://www.w3.org/2000/svg",
         "path",
       );
+      path.setAttribute("d", d);
       path.setAttribute(
-        "d",
-        `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`,
+        "class",
+        "connection" + (edge.id === selectedEdgeId ? " selected" : ""),
       );
-      path.setAttribute("class", "connection");
       svg.appendChild(path);
+
+      // Wider invisible line, easier to click
+      const hit = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "path",
+      );
+      hit.setAttribute("d", d);
+      hit.setAttribute("class", "connection-hit");
+      hit.dataset.edgeId = edge.id;
+      svg.appendChild(hit);
     }
 
     container.appendChild(svg);
@@ -98,7 +113,18 @@ export function createCanvas(container, store, actions) {
   }
 
   container.addEventListener("pointerdown", (e) => {
-    // Pressed on an output port: start connecting
+    // 1. Clicked on a connection line: select that edge
+    const hit = e.target.closest(".connection-hit");
+    if (hit) {
+      selectedEdgeId = hit.dataset.edgeId;
+      selectedId = null;
+      onSelect(null);
+      onSelectEdge(selectedEdgeId);
+      render(store.getState());
+      return;
+    }
+
+    // 2. Pressed on an output port: start connecting
     const port = e.target.closest(".port.out");
     if (port) {
       const nodeEl = port.closest(".node");
@@ -106,13 +132,15 @@ export function createCanvas(container, store, actions) {
       return;
     }
 
-    // Pressed on a node body: select and start dragging
+    // 3. Pressed on a node body: select and start dragging
     const el = e.target.closest(".node");
     if (!el) return;
 
     const node = store.getState().nodes.find((n) => n.id === el.dataset.id);
 
     selectedId = node.id;
+    selectedEdgeId = null;
+    onSelectEdge(null);
     onSelect(node.id);
     onDragStart();
 
@@ -166,6 +194,9 @@ export function createCanvas(container, store, actions) {
     },
     onSelect(fn) {
       onSelect = fn;
+    },
+    onSelectEdge(fn) {
+      onSelectEdge = fn;
     },
     onDragStart(fn) {
       onDragStart = fn;
