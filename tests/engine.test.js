@@ -137,3 +137,30 @@ test("transform changes data for later nodes", async () => {
   const { ran } = await collectRun(wf);
   assertEqual(ran, ["n1", "nT", "n2", "n4"]); // score 70 * 0 = 0, so false branch
 });
+
+test("branches run in parallel, not one after another", async () => {
+  const wf = {
+    name: "parallel",
+    nodes: [
+      {
+        id: "t",
+        type: "trigger",
+        position: { x: 0, y: 0 },
+        config: { data: {} },
+      },
+      { id: "a", type: "delay", position: { x: 0, y: 0 }, config: { ms: 200 } },
+      { id: "b", type: "delay", position: { x: 0, y: 0 }, config: { ms: 200 } },
+    ],
+    edges: [
+      { id: "e1", from: "t", to: "a" },
+      { id: "e2", from: "t", to: "b" },
+    ],
+  };
+
+  const start = performance.now();
+  await runWorkflow(wf);
+  const elapsed = performance.now() - start;
+
+  // Sequential would take ~400ms. Parallel takes ~200ms.
+  assertEqual(elapsed < 350, true, `took ${Math.round(elapsed)}ms,`);
+});

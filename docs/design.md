@@ -73,3 +73,13 @@ trigger, condition, delay, action
 - The engine runs at full speed by default.
 - The UI passes { stepDelay } to slow runs down so node status changes are visible.
 - Typing in the panel is batched into one undo step per focus/blur.
+
+## Testing
+
+- Tests live in /tests and run in the browser at /tests/.
+- A tiny hand-written runner: test() registers, runTests() runs each in try/catch.
+- Covered: every validation rule, both condition branches, failure isolation, data transforms.
+
+## Known limitations
+
+- If parallel branches merge into one node, that node runs once per incoming branch.

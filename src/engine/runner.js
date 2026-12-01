@@ -44,7 +44,7 @@ async function runNode(nodeId, input, workflow, options) {
     (e) => e.from === nodeId && (e.branch ?? "default") === branch,
   );
 
-  for (const edge of nextEdges) {
-    await runNode(edge.to, data, workflow, options);
-  }
+  await Promise.all(
+    nextEdges.map((edge) => runNode(edge.to, data, workflow, options)),
+  );
 }
