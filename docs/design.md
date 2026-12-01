@@ -67,3 +67,9 @@ trigger, condition, delay, action
 - Each edge draws a visible line plus a wider invisible "hit" line, so thin lines are easy to click.
 - Selecting a node deselects the edge, and the reverse.
 - Delete works on whichever is selected (edge or node) and is undoable.
+
+## Engine options
+
+- The engine runs at full speed by default.
+- The UI passes { stepDelay } to slow runs down so node status changes are visible.
+- Typing in the panel is batched into one undo step per focus/blur.
