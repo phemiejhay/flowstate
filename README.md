@@ -75,3 +75,5 @@ docs/       design notes
 - "Wait for all inputs" merge logic
 - Pan and zoom on the canvas
 - Export/import workflows as JSON files
+
+[Demo](docs/screenshot.png)
