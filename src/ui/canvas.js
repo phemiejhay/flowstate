@@ -1,6 +1,36 @@
 export function createCanvas(container, store, actions) {
-  const NODE_WIDTH = 150;
-  const NODE_HEIGHT = 56;
+  const NODE_WIDTH = 160;
+  const NODE_HEIGHT = 60;
+
+  const LABELS = {
+    trigger: "Trigger",
+    condition: "Condition",
+    delay: "Delay",
+    action: "Action",
+    transform: "Transform",
+    http: "HTTP request",
+  };
+
+  // A one-line description of what a node will do, shown inside it
+  function summary(node) {
+    const c = node.config;
+    switch (node.type) {
+      case "trigger":
+        return "Starts the workflow";
+      case "condition":
+        return `${c.field} > ${c.gt}`;
+      case "delay":
+        return `Wait ${c.ms} ms`;
+      case "action":
+        return c.message;
+      case "transform":
+        return `${c.field} × ${c.multiplyBy}`;
+      case "http":
+        return c.url;
+      default:
+        return node.id;
+    }
+  }
 
   // UI state (not part of the workflow)
   const statuses = {};
@@ -42,19 +72,7 @@ export function createCanvas(container, store, actions) {
       const dx = Math.max(40, Math.abs(x2 - x1) / 2);
       const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
 
-      // Visible line
-      const path = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "path",
-      );
-      path.setAttribute("d", d);
-      path.setAttribute(
-        "class",
-        "connection" + (edge.id === selectedEdgeId ? " selected" : ""),
-      );
-      svg.appendChild(path);
-
-      // Wider invisible line, easier to click
+      // Wider invisible line first, easier to click (and hover drives the visible line)
       const hit = document.createElementNS(
         "http://www.w3.org/2000/svg",
         "path",
@@ -63,6 +81,22 @@ export function createCanvas(container, store, actions) {
       hit.setAttribute("class", "connection-hit");
       hit.dataset.edgeId = edge.id;
       svg.appendChild(hit);
+
+      // Visible line: lights up once its target node has started running
+      const state = statuses[edge.to];
+      const path = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "path",
+      );
+      path.setAttribute("d", d);
+      path.setAttribute(
+        "class",
+        "connection" +
+          (state ? " active" : "") +
+          (state === "running" ? " flowing" : "") +
+          (edge.id === selectedEdgeId ? " selected" : ""),
+      );
+      svg.appendChild(path);
     }
 
     container.appendChild(svg);
@@ -75,6 +109,7 @@ export function createCanvas(container, store, actions) {
         (statuses[node.id] ?? "") +
         (node.id === selectedId ? " selected" : "");
       el.dataset.id = node.id;
+      el.dataset.type = node.type;
       el.style.left = node.position.x + "px";
       el.style.top = node.position.y + "px";
 
@@ -82,8 +117,8 @@ export function createCanvas(container, store, actions) {
         node.type === "condition" ? ["true", "false"] : ["default"];
       el.innerHTML = `
         <div class="port in" data-port="in"></div>
-        <div class="type">${node.type}</div>
-        <div class="id">${node.id}</div>
+        <div class="title"></div>
+        <div class="sub"></div>
         ${outputs
           .map(
             (b, i) =>
@@ -91,6 +126,10 @@ export function createCanvas(container, store, actions) {
           )
           .join("")}
       `;
+      // textContent, not innerHTML, because config text is typed by the user
+      el.querySelector(".title").textContent = LABELS[node.type] ?? node.type;
+      el.querySelector(".sub").textContent = summary(node);
+
       container.appendChild(el);
     }
   }
@@ -134,7 +173,14 @@ export function createCanvas(container, store, actions) {
 
     // 3. Pressed on a node body: select and start dragging
     const el = e.target.closest(".node");
-    if (!el) return;
+    if (!el) {
+      selectedId = null;
+      selectedEdgeId = null;
+      onSelect(null);
+      onSelectEdge(null);
+      render(store.getState());
+      return;
+    }
 
     const node = store.getState().nodes.find((n) => n.id === el.dataset.id);
 
